@@ -1,4 +1,11 @@
-function Navigation() {
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+function Navigation({ isLoggedIn, setIsLoggedIn }) {
+    const navigate = useNavigate();
+
+
+
     return (
       
         <nav className="navbar">
@@ -7,6 +14,11 @@ function Navigation() {
             </div>
             <div className="links">
                 <a href="/">Skills</a>
+                <a href="/gear">Gear</a>
+                <button id="login-button" onClick={() => {
+                    if (isLoggedIn) { setIsLoggedIn(false); }
+                    else { navigate('/login'); }
+                }}>{isLoggedIn ? 'Log Out' : 'Log In'}</button>
             </div>
         </nav>            
 
