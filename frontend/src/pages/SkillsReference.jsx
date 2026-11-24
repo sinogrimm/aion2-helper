@@ -6,7 +6,7 @@ import SkillDetails from "../components/SkillDetails";
 import { getClasses } from '../../api/ClassAPI';
 import { getSkills, getSkillsByTag, getSkillImages } from '../../api/SkillsAPI';
 import { getTags } from '../../api/TagAPI';
-import { getFilteredSkills } from "../../api/FilterAPI";
+import { getFilteredSkills } from "../../api/MsrvAPI";
 
 function SkillsReference() {
     const [classes, setClasses] = useState([]);

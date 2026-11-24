@@ -2,7 +2,7 @@ import { LuFilter } from "react-icons/lu";
 import { useState } from 'react';
 
 import { getSkillsByTag } from "../../api/SkillsAPI";
-import { getFilteredSkills } from "../../api/FilterAPI";
+import { getFilteredSkills } from "../../api/MsrvAPI";
 
 function SubFilter ({skills, setSkills, options, setOptions, allSkills, tagID}) {
     const [menu, setMenu] = useState(false);

@@ -1,14 +1,18 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { encryptAccountInfo } from '../../api/MsrvAPI';
+
 function Login ({ setIsLoggedIn }) {
     const navigate = useNavigate();
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     
 
-    const checkAccount = (e) => {
+    const checkAccount = async (e) => {
         e.preventDefault();
+        const encryptedData = await encryptAccountInfo(username, password)
+        //console.log(encryptedData)
         setIsLoggedIn(true);
         navigate('/gear');
     }
