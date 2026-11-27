@@ -91,4 +91,73 @@ router.get('/skSpecs/:id', async(req, res) => {
     }
 })
 
+/**
+ * Sends request to get saved skill.
+ */
+router.get('/getSavedSkill/:user/:skID', async(req, res) => {
+    const { user , skID } = req.params;
+
+    try {
+        const query = `
+            SELECT id, lv
+            FROM saved_skills
+            WHERE acct = '${user}' AND skill_id = ${skID}
+        ;`;
+
+        const [savedSkID] = await db.query(query);
+        if (savedSkID.length == 0) {
+            res.status(200).json({"id": 0, "lv": 1});
+        } else {
+            res.status(200).json(savedSkID[0]);
+        }
+        
+    } catch (err) {
+        console.log(err);
+        res.status(500).send("Error executing queries.")
+    }
+})
+
+/**
+ * Sends request to create saved skill.
+ */
+router.get('/createSavedSkill/:user/:skID/:lv', async(req, res) => {
+    const { user, skID, lv } = req.params;
+
+    try {
+        const query = `
+            INSERT INTO saved_skills (acct, skill_id, lv)
+            VALUES ('${user}', ${skID}, ${lv})
+        ;`;
+
+        const result = await db.query(query);
+        res.status(200).json({"message": "Successfully saved skill."});
+
+    } catch (err) {
+        console.log(err);
+        res.status(500).send("Error executing queries.")
+    }
+})
+
+/**
+ * Sends request to update saved skill.
+ */
+router.get('/updatedSavedSkill/:savedSkID/:lv', async(req, res) => {
+    const { savedSkID, lv } = req.params;
+
+    try {
+        const query = `
+            UPDATE saved_skills
+            SET lv = ${lv}
+            WHERE id = ${savedSkID}
+        ;`;
+
+        const result = await db.query(query);
+        res.status(200).json({"message": "Successfully saved skill."});
+
+    } catch (err) {
+        console.log(err);
+        res.status(500).send("Error executing queries.")
+    }
+})
+
 module.exports = router;

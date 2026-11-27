@@ -8,7 +8,7 @@ import { getSkills, getSkillsByTag, getSkillImages } from '../../api/SkillsAPI';
 import { getTags } from '../../api/TagAPI';
 import { getFilteredSkills } from "../../api/MsrvAPI";
 
-function SkillsReference() {
+function SkillsReference({ user }) {
     const [classes, setClasses] = useState([]);
     const [selectedClassID, setSelectedClassID] = useState('');
 
@@ -114,7 +114,7 @@ function SkillsReference() {
                     options={options} setOptions={setOptions}
                     allSkills={skills}
                 />
-                <SkillDetails skID={selectedSkillID}/>
+                <SkillDetails user={user} skID={selectedSkillID}/>
             </div>
         </div>
     )

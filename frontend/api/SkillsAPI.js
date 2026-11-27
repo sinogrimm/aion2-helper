@@ -70,5 +70,24 @@ const getSpecs = async (skID) => {
     return specs;
 }
 
+const getSavedSkill = async (user, skID) => {
+    const res = await fetch(`${backendURL}/getSavedSkill/${user}/${skID}`);
+    let savedSkID = await res.json();
+    return savedSkID;
+}
+
+const createSavedSkill = async (user, skID, lv) => {
+    const res = await fetch(`${backendURL}/createSavedSkill/${user}/${skID}/${lv}`);
+    let {message} = await res.json();
+    return message;
+}
+
+const updateSavedSkill = async (savedSkID, lv) => {
+    const res = await fetch(`${backendURL}/updatedSavedSkill/${savedSkID}/${lv}`);
+    let {message} = await res.json();
+    return message;
+}
+
+
 export { getSkills, getSkillsByTag, getSkillImages,
-    getSkill, getImage, getLvInfo, getSpecs }
+    getSkill, getImage, getLvInfo, getSpecs, getSavedSkill, createSavedSkill, updateSavedSkill}

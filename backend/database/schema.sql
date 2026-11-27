@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS saved_skills;
 DROP TABLE IF EXISTS skill_relations;
 DROP TABLE IF EXISTS skill_specialties;
 DROP TABLE IF EXISTS skill_tags;
@@ -48,7 +49,7 @@ CREATE TABLE skill_tags (
     tag_id INT NOT NULL,
     FOREIGN KEY (skill_id) REFERENCES skills(id),
     FOREIGN KEY (tag_id) REFERENCES tags(id)
-)
+);
 
 -- for storing the damage ranges of the skill depending on the level
 -- m:1 relationship between skill_levels and skills
@@ -91,4 +92,12 @@ CREATE TABLE skill_relations (
     PRIMARY KEY (skill_id, related_skill_id),
     FOREIGN KEY (skill_id) REFERENCES skills(id),
     FOREIGN KEY (related_skill_id) REFERENCES skills(id)
+);
+
+CREATE TABLE saved_skills (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    acct VARCHAR(50) NOT NULL,
+    skill_id INT NOT NULL,
+    lv INT NOT NULL,
+    FOREIGN KEY (skill_id) REFERENCES skills(id)
 );

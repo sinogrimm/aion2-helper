@@ -48,16 +48,35 @@ router.post("/secure", async (req, res) => {
 
         const [response] = await socket.receive();
         const data = JSON.parse(response)
-        console.log(data);
 
-        if (data['status'] === 200) {
-            res.status(200).json(data);
-        } if (data['status'] === 400) {
-            res.status(400).send('Client Error: Invalid request.');
-        } if (data['status'] === 500) {
-            res.status(500).send('Server Error');
-        }
-        
+        res.status(200).json(data);
+
+    } catch (error) {
+        res.status(400).send(`ERROR: ${error}.`)
+
+    } finally {
+        socket.close();
+        console.log("Socket closed.")
+    }
+});
+
+/**
+ * Connects to account microservice to check account data.
+ */
+router.post("/account", async (req, res) => {
+    const socket = new zmq.Request();
+
+    try {
+        socket.connect(`tcp://localhost:${ACCT_PORT}`);
+        console.log(`Connected to account microservice on port ${ACCT_PORT}.`);
+
+        await socket.send(JSON.stringify(req.body));
+
+        const [response] = await socket.receive();
+        const data = JSON.parse(response)
+
+        res.status(200).json(data);
+
     } catch (error) {
         res.status(400).send(`ERROR: ${error}.`)
 

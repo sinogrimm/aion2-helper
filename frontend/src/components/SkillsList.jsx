@@ -11,6 +11,10 @@ function SkillsList({ tags, tagID, setTagID, skills, setSkills, id, setID, image
         <div className="column">
             <h3>Skills</h3>
             <hr/>
+            <div className='searchbar'>
+                <input type='text' id='searchbar'/>
+                <button>Search</button>
+            </div>
             <div className="filterbar">
                 {tags.map((tag, index) => (
                     <button

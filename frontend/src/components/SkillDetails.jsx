@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { getSkill, getImage, getLvInfo, getSpecs } from '../../api/SkillsAPI';
+import { getSkill, getImage, getLvInfo, getSpecs, getSavedSkill, createSavedSkill, updateSavedSkill } from '../../api/SkillsAPI';
 
-function SkillDetails({ skID }) {
+function SkillDetails({ user, skID }) {
 
     const [skill, setSkill] = useState({});
     const [image, setImage] = useState([]);
@@ -11,66 +11,77 @@ function SkillDetails({ skID }) {
     const [detail, setDetail] = useState('');
     const [specs, setSpecs] = useState([]);
     const [cd, setCd] = useState('');
+    const [savedSkID, setSavedSkID] = useState('');
 
 
     const cost = [0, 1, 2, 3, 5, 7, 9, 13, 17, 21];
 
     const fillDescription = (skill, lv, info) => {
+        // get level specific numbers for description
         let newValues = info[lv - 1];
         let fillValues = [];
-        //console.log(newValues);
         for (const key of Object.keys(newValues)) {
             if (newValues[key] != null) {
                 fillValues.push(newValues[key]);
             }
         }
-        //console.log(fillValues);
-
+        // substitute numbers into description
         let sections = skill['detailed_descr'].split("X")
-        //console.log(sections);
-        //let newDescr = skill['detailed_descr'];
         let detail = [];
         detail.push(sections[0])
         for (let i = 0; i < fillValues.length; ++i) {
-            //newDescr = newDescr.replace("X", String(fillValues[i]));
-            //console.log(newDescr);
             detail.push(<span className='red' key={i}>{fillValues[i]}</span>);
             detail.push(sections[i + 1]);
         }
-        //console.log(detail);
+
         setDetail(detail);
-        //console.log(newDescr);
     }
 
     const loadDetails = async() => {
         try {
             if (skID) {
                 const skill = await getSkill(skID);
-                //console.log(skill);
                 setSkill(skill);
                 setCd(skill['cooldown']);
 
                 const image = getImage(skill['name']);
-                //console.log(image);
                 setImage(image);
 
-                setLevel('1');
-                setInput('1');
+                let displayedLevel = 1;
+                if (user) {
+                    const saved = await getSavedSkill(user, skID);
+                    setSavedSkID(saved['id']);
+                    displayedLevel = saved['lv']
+                }
+                setLevel(displayedLevel);
+                setInput(displayedLevel);
 
-                //console.log(skill['detailed_descr']);
                 const lvInfo = await getLvInfo(skID);
-                //console.log(lvInfo);
                 setLvInfo(lvInfo);
 
-                fillDescription(skill, 1, lvInfo);
+                fillDescription(skill, displayedLevel, lvInfo);
 
                 const specs = await getSpecs(skID);
                 setSpecs(specs);
-                //console.log(specs);
             }
 
         } catch (err) {
             console.log(`Failed to load skill details: ${err}`)
+        }
+    }
+
+    const handleSave = async () => {
+        if (!user) {
+            alert('Please log in to save.');
+        } else {
+            if (savedSkID == 0) {
+                const message = await createSavedSkill(user, skID, level);
+                alert(message);
+            } else {
+                console.log(savedSkID);
+                const message = await updateSavedSkill(savedSkID, level);
+                alert(message);
+            }
         }
     }
 
@@ -102,7 +113,6 @@ function SkillDetails({ skID }) {
                     num += description[2];
                     match += description.slice(3)
                 }
-                //console.log(num, match);
                 if (match === '-s cooldown') {
                     if (e.target.checked) {
                         setCd(<span className='blue'>{skill['cooldown'] - Number(num)}</span>)
@@ -116,7 +126,7 @@ function SkillDetails({ skID }) {
 
     useEffect(() => {
         loadDetails();
-    }, [skID])
+    }, [skID, user])
 
     if (skID) {
         return (
@@ -165,6 +175,8 @@ function SkillDetails({ skID }) {
                     </div>
                 ))}
             </div>
+            <hr/>
+            <button onClick={handleSave}>Save</button>
 
             
         </div>
