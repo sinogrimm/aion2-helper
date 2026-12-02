@@ -15,17 +15,14 @@ function SubFilter ({skills, setSkills, options, setOptions, allSkills, tagID}) 
     const handleForm = async (e) => {
         e.preventDefault();
         setMenu(false);
+
         let newSkills = allSkills;
-        //console.log(tagID, newSkills);
         if (tagID != '') {
             newSkills = getSkillsByTag(newSkills, Number(tagID));
         }
-        //console.log(newSkills);
-        //console.log(optionsQ.length);
         if (optionsQ.length != 0) {
             newSkills = await getFilteredSkills(optionsQ, newSkills);
         }
-        //console.log(newSkills);
         setSkills(newSkills);
         setOptions(optionsQ);
     }
@@ -37,8 +34,6 @@ function SubFilter ({skills, setSkills, options, setOptions, allSkills, tagID}) 
             setOptionsQ(prevOptionsQ => prevOptionsQ.filter(option => option != e.target.value));
         }
     }
-
-    //VALUES ('Physical'), ('Magical'), ('Attack'), ('Buff'), ('Debuff');
 
     return (
         <div>

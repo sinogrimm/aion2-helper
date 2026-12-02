@@ -7,7 +7,6 @@ const backendURL = import.meta.env.VITE_BACKEND_URL;
  */
 const getFilteredSkills = async (tags, displayedSkills) => {
     const skills = displayedSkills;
-    //console.log(skills);
 
     const response = await fetch(`${backendURL}/filter`, {
         method: 'POST',
@@ -83,4 +82,24 @@ const loginUser = async (username, password) => {
     
 }
 
-export { getFilteredSkills, loginUser }
+/**
+ * Sends request to find skills that match the search word(s).
+ * @param {*} search string
+ */
+const getSearchedSkills = async (searchString, displayedSkills) => {
+
+    const res = await fetch(`${backendURL}/search`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            'data': displayedSkills,
+            'search': searchString,
+            'field': 'name'
+        })
+    });
+
+    const {response: {result}} = await res.json();
+    return result;
+}
+
+export { getFilteredSkills, loginUser, getSearchedSkills }

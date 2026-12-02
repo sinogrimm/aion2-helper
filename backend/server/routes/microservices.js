@@ -86,4 +86,30 @@ router.post("/account", async (req, res) => {
     }
 });
 
+/**
+ * Connects to search microservice to find matching skill.
+ */
+router.post("/search", async (req, res) => {
+    const socket = new zmq.Request();
+
+    try {
+        socket.connect(`tcp://localhost:${SRCH_PORT}`);
+        console.log(`Connected to search microservice on port ${SRCH_PORT}.`);
+
+        await socket.send(JSON.stringify(req.body));
+
+        const [response] = await socket.receive();
+        const data = JSON.parse(response)
+
+        res.status(200).json(data);
+
+    } catch (error) {
+        res.status(400).send(`ERROR: ${error}.`)
+
+    } finally {
+        socket.close();
+        console.log("Socket closed.")
+    }
+});
+
 module.exports = router;

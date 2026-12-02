@@ -1,19 +1,36 @@
 import { useState } from 'react';
 import SubFilter from './SubFilter';
+import { getSearchedSkills } from '../../api/MsrvAPI';
 
 function SkillsList({ tags, tagID, setTagID, skills, setSkills, id, setID, images, options, setOptions, allSkills}) {
     const [pop, setPop] = useState(false);
     const [checked, setChecked] = useState(false);
     const [click, setClick] = useState(0);
     const [hostage, setHostage] = useState(0);
+    const [search, setSearch] = useState('');
+
+    const handleSearch = async() => {
+        if (search == '') {
+            setSkills(allSkills);
+        } else {
+            const searchedSkills = await getSearchedSkills(search, skills);
+            setSkills(searchedSkills);
+        }
+    }
 
     return (
         <div className="column">
             <h3>Skills</h3>
             <hr/>
             <div className='searchbar'>
-                <input type='text' id='searchbar'/>
-                <button>Search</button>
+                <input type='text' id='searchbar' onChange={(e) => setSearch(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                            handleSearch();
+                            e.target.blur();
+                        }
+                    }}/>
+                <button onClick={handleSearch}>Search</button>
             </div>
             <div className="filterbar">
                 {tags.map((tag, index) => (
